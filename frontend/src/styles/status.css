@@ -1,0 +1,29 @@
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 850;
+  padding: 5px 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.status-upcoming {
+  background: var(--warning-soft);
+  border-color: rgba(244, 185, 66, 0.34);
+  color: #876209;
+}
+
+.status-active {
+  background: var(--success-soft);
+  border-color: rgba(22, 137, 87, 0.18);
+  color: var(--success);
+}
+
+.status-completed {
+  background: #edf1f5;
+  border-color: var(--border);
+  color: #586575;
+}

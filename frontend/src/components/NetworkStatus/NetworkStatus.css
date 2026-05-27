@@ -1,0 +1,9 @@
+.network-status {
+  background: var(--warning-soft);
+  color: #7a4d00;
+  border-bottom: 1px solid rgba(244, 185, 66, 0.34);
+  padding: 10px 24px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: center;
+}

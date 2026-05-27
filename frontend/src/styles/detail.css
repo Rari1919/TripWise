@@ -1,0 +1,123 @@
+.detail-page {
+  display: grid;
+  place-items: start center;
+  padding: 30px 24px 42px;
+}
+
+.detail-card {
+  width: 100%;
+  max-width: 920px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 22px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.detail-card > h2 {
+  margin: 0;
+  padding: 28px 28px 0;
+}
+
+.detail-card > p {
+  color: var(--muted);
+  margin: 0;
+  padding: 0 28px;
+}
+
+.detail-card > .button {
+  justify-self: start;
+  margin: 0 28px 28px;
+}
+
+.detail-header {
+  background:
+    linear-gradient(135deg, rgba(19, 111, 99, 0.95), rgba(45, 156, 219, 0.76)),
+    var(--primary);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 28px;
+}
+
+.detail-header h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.detail-destination {
+  color: rgba(255, 255, 255, 0.82);
+  margin: 8px 0 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0 28px;
+}
+
+.detail-grid > div {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 15px;
+}
+
+.detail-grid dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.detail-grid dd {
+  font-size: 1rem;
+  font-weight: 750;
+  margin: 4px 0 0;
+}
+
+.detail-full {
+  grid-column: 1 / -1;
+}
+
+.detail-full dd {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0 28px 28px;
+}
+
+@media (max-width: 700px) {
+  .detail-page {
+    padding: 20px 18px 34px;
+  }
+
+  .detail-header,
+  .detail-grid,
+  .detail-actions {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .detail-actions {
+    flex-direction: column-reverse;
+  }
+
+  .detail-actions .button {
+    width: 100%;
+  }
+}

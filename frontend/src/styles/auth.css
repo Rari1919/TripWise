@@ -1,0 +1,114 @@
+.auth-page {
+  align-items: center;
+  display: grid;
+  justify-items: center;
+  min-height: calc(100svh - 72px);
+  padding: 34px 24px 42px;
+}
+
+.auth-page--split {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin: 0 auto;
+  max-width: 980px;
+  width: 100%;
+}
+
+.auth-panel {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  padding: 24px;
+  position: relative;
+}
+
+.auth-panel::before {
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--sky));
+  content: "";
+  height: 5px;
+  inset: 0 0 auto;
+  position: absolute;
+}
+
+.auth-panel h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.auth-panel p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.auth-field {
+  display: grid;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.auth-field input {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  min-height: 44px;
+  padding: 11px 12px;
+}
+
+.auth-field input:focus {
+  background: #ffffff;
+  border-color: var(--sky);
+  box-shadow: 0 0 0 4px rgba(45, 156, 219, 0.12);
+  outline: 0;
+}
+
+.auth-error {
+  background: var(--danger-soft);
+  border: 1px solid rgba(199, 53, 68, 0.18);
+  border-radius: var(--radius-card);
+  color: var(--danger);
+  font-weight: 800;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.auth-success {
+  background: var(--success-soft);
+  border: 1px solid rgba(22, 137, 87, 0.18);
+  border-radius: var(--radius-card);
+  color: var(--success);
+  font-weight: 800;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.demo-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--primary);
+  flex-wrap: wrap;
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .auth-page {
+    padding: 24px 18px 34px;
+  }
+
+  .auth-panel {
+    padding: 20px;
+  }
+}

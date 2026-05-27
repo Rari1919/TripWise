@@ -1,0 +1,189 @@
+.home {
+  display: grid;
+  gap: 26px;
+  padding-bottom: 34px;
+}
+
+.home-hero {
+  align-items: center;
+  background:
+    linear-gradient(90deg, rgba(15, 23, 28, 0.82), rgba(15, 23, 28, 0.46) 44%, rgba(15, 23, 28, 0.08)),
+    url("/assets/tripwise-hero.png") center / cover;
+  color: #ffffff;
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  min-height: 68svh;
+  padding: 70px max(24px, calc((100vw - 1180px) / 2)) 58px;
+}
+
+.home-hero-content {
+  display: grid;
+  gap: 15px;
+  max-width: 680px;
+  min-width: 0;
+}
+
+.home-hero-content .logo {
+  color: #ffffff;
+}
+
+.home-hero-content .section-kicker {
+  color: #9be5d9;
+}
+
+.home-hero h1 {
+  font-size: 4.6rem;
+  line-height: 0.94;
+  margin: 0;
+}
+
+.tagline {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 850;
+  margin: 0;
+}
+
+.description {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.04rem;
+  margin: 0;
+  max-width: 620px;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.home-itinerary {
+  align-self: end;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: var(--radius-card);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.18);
+  color: var(--ink);
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.itinerary-header {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px 12px;
+}
+
+.itinerary-header span {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.itinerary-row {
+  align-items: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: auto 1fr;
+  padding: 12px;
+}
+
+.itinerary-row div {
+  display: grid;
+  min-width: 0;
+}
+
+.itinerary-row span:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.itinerary-dot {
+  border-radius: 50%;
+  height: 12px;
+  width: 12px;
+}
+
+.itinerary-dot--teal {
+  background: var(--primary);
+}
+
+.itinerary-dot--coral {
+  background: var(--accent);
+}
+
+.itinerary-dot--sun {
+  background: var(--sun);
+}
+
+.home-highlights {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.home-highlights article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 9px;
+  padding: 18px;
+}
+
+.home-highlights span {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.home-highlights strong {
+  font-size: 1.08rem;
+}
+
+.home-highlights p {
+  color: var(--muted);
+  margin: 0;
+}
+
+@media (max-width: 850px) {
+  .home-hero {
+    background:
+      linear-gradient(180deg, rgba(15, 23, 28, 0.84), rgba(15, 23, 28, 0.48)),
+      url("/assets/tripwise-hero.png") center / cover;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 34px 18px 32px;
+  }
+
+  .home-hero h1 {
+    font-size: 2.9rem;
+  }
+
+  .home-itinerary {
+    display: none;
+  }
+
+  .home-highlights {
+    grid-template-columns: 1fr;
+    padding: 0 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-actions .button {
+    width: 100%;
+  }
+}

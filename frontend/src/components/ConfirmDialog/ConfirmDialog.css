@@ -1,0 +1,35 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 20, 28, 0.46);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 30;
+  padding: 16px;
+}
+
+.dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 32px 70px rgba(0, 0, 0, 0.22);
+  padding: 24px;
+  width: min(420px, 100%);
+}
+
+.dialog h3 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.dialog p {
+  color: var(--muted);
+  margin: 12px 0 20px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
