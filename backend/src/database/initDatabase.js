@@ -24,7 +24,7 @@ const migrateLegacyAuthSchema = async () => {
   try {
     usersTable = await queryInterface.describeTable("users");
   } catch {
-    return;
+    return false;
   }
 
   if (!usersTable.email) {
@@ -52,6 +52,7 @@ const migrateLegacyAuthSchema = async () => {
   // role/permission mappings, so rebuild only the auth join tables if they exist.
   await queryInterface.dropTable("role_permissions").catch(() => {});
   await queryInterface.dropTable("user_roles").catch(() => {});
+  return true;
 };
 
 const upgradeSeededUsers = async () => {
@@ -148,8 +149,8 @@ const ensureAuthReferenceData = async () => {
 export const initializeDatabase = async ({ force = false, seed = true } = {}) => {
   ensureDataDirectory();
   if (!force) {
-    await migrateLegacyAuthSchema();
-    if (seed) {
+    const hadUsersTable = await migrateLegacyAuthSchema();
+    if (seed && hadUsersTable) {
       await upgradeSeededUsers();
     }
   }
