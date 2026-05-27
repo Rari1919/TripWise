@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
 import TripForm from "../components/TripForm";
 import { useTrips } from "../context/TripsContext";
 import "../styles/form-page.css";
@@ -7,6 +8,8 @@ function TripEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getTripById, updateTrip } = useTrips();
+  const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const tripId = Number(id);
   const trip = getTripById(tripId);
@@ -25,9 +28,18 @@ function TripEditPage() {
     );
   }
 
-  const handleSubmit = (values) => {
-    updateTrip(trip.id, values);
-    navigate(`/trips/${trip.id}`);
+  const handleSubmit = async (values) => {
+    setError("");
+    setIsSaving(true);
+
+    try {
+      const updatedTrip = await updateTrip(trip.id, values);
+      navigate(`/trips/${updatedTrip.id}`);
+    } catch (saveError) {
+      setError(saveError.message || "Could not update this trip.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -36,9 +48,10 @@ function TripEditPage() {
         <h2>Edit Trip</h2>
         <p>Update the details for this trip.</p>
       </div>
+      {error && <p className="error-text">{error}</p>}
       <TripForm
         initialValues={trip}
-        submitLabel="Save Changes"
+        submitLabel={isSaving ? "Saving..." : "Save Changes"}
         onSubmit={handleSubmit}
         onCancel={() => navigate(`/trips/${trip.id}`)}
       />

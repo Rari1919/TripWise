@@ -12,6 +12,7 @@ function TripDetailPage() {
   const { getTripById, deleteTrip } = useTrips();
   const { user, hasPermission } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const tripId = Number(id);
   const trip = getTripById(tripId);
@@ -30,9 +31,15 @@ function TripDetailPage() {
     );
   }
 
-  const handleDelete = () => {
-    deleteTrip(trip.id);
-    navigate("/trips");
+  const handleDelete = async () => {
+    setDeleteError("");
+    try {
+      await deleteTrip(trip.id);
+      navigate("/trips");
+    } catch (error) {
+      setDeleteError(error.message || "Could not delete this trip.");
+      setConfirmOpen(false);
+    }
   };
   const canDelete = !user || hasPermission("TRIP_DELETE");
 
@@ -90,6 +97,7 @@ function TripDetailPage() {
             </button>
           )}
         </div>
+        {deleteError && <p className="error-text">{deleteError}</p>}
       </div>
 
       <ConfirmDialog

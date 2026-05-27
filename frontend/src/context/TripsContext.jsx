@@ -33,7 +33,7 @@ const tripsReducer = (state, action) => {
       };
     }
     case "ADD_TRIP": {
-      const nextId = getNextId(state.trips);
+      const nextId = action.payload.id ?? getNextId(state.trips);
       return {
         trips: [...state.trips, { ...action.payload, id: nextId }]
       };
@@ -41,7 +41,7 @@ const tripsReducer = (state, action) => {
     case "ADD_TRIPS_BATCH": {
       let id = getNextId(state.trips);
       const tripsToAdd = action.payload.map((trip) => {
-        const nextTrip = { ...trip, id };
+        const nextTrip = { ...trip, id: trip.id ?? id };
         id += 1;
         return nextTrip;
       });
@@ -113,6 +113,8 @@ export function TripsProvider({ children, initialTrips: seedTripsProp }) {
       initState(trips, shouldPersist)
   );
   const [preferredStatus, setPreferredStatusState] = useState(getInitialPreferredStatus);
+  const canSyncWithServer = () =>
+    useServerSync && typeof navigator !== "undefined" && navigator.onLine && token;
 
   useEffect(() => {
     if (!useServerSync || !navigator.onLine || !token) {
@@ -141,43 +143,58 @@ export function TripsProvider({ children, initialTrips: seedTripsProp }) {
     }
   }, [state.trips, usePersistence]);
 
-  const addTrip = (tripData) => {
+  const addTrip = async (tripData) => {
+    if (canSyncWithServer()) {
+      const createdTrip = await tripsApi.createTrip(tripData);
+      dispatch({ type: "ADD_TRIP", payload: createdTrip });
+      logActivity("Created a trip");
+      return createdTrip;
+    }
+
     dispatch({ type: "ADD_TRIP", payload: tripData });
     logActivity("Created a trip");
-
-    if (useServerSync && navigator.onLine) {
-      tripsApi.createTrip(tripData).catch(() => {});
-    }
+    return tripData;
   };
 
-  const updateTrip = (id, updates) => {
+  const updateTrip = async (id, updates) => {
+    if (canSyncWithServer()) {
+      const updatedTrip = await tripsApi.updateTrip(id, updates);
+      dispatch({ type: "UPDATE_TRIP", payload: { id, updates: updatedTrip } });
+      logActivity("Updated a trip");
+      return updatedTrip;
+    }
+
     dispatch({ type: "UPDATE_TRIP", payload: { id, updates } });
     logActivity("Updated a trip");
-
-    if (useServerSync && navigator.onLine) {
-      tripsApi.updateTrip(id, updates).catch(() => {});
-    }
+    return { id, ...updates };
   };
 
-  const deleteTrip = (id) => {
+  const deleteTrip = async (id) => {
+    if (canSyncWithServer()) {
+      await tripsApi.deleteTrip(id);
+      dispatch({ type: "DELETE_TRIP", payload: id });
+      logActivity("Deleted a trip");
+      return true;
+    }
+
     dispatch({ type: "DELETE_TRIP", payload: id });
     logActivity("Deleted a trip");
-
-    if (useServerSync && navigator.onLine) {
-      tripsApi.deleteTrip(id).catch(() => {});
-    }
+    return true;
   };
 
-  const generateFakeTrips = (count = 5) => {
+  const generateFakeTrips = async (count = 5) => {
     const payload = generateFakeTripsPayload(count);
+
+    if (canSyncWithServer()) {
+      const createdTrips = await Promise.all(payload.map((trip) => tripsApi.createTrip(trip)));
+      dispatch({ type: "ADD_TRIPS_BATCH", payload: createdTrips });
+      logActivity(`Generated ${count} fake trips`);
+      return createdTrips;
+    }
+
     dispatch({ type: "ADD_TRIPS_BATCH", payload });
     logActivity(`Generated ${count} fake trips`);
-
-    if (useServerSync && navigator.onLine) {
-      payload.forEach((trip) => {
-        tripsApi.createTrip(trip).catch(() => {});
-      });
-    }
+    return payload;
   };
 
   const getTripById = (id) => state.trips.find((trip) => trip.id === id);
@@ -201,7 +218,7 @@ export function TripsProvider({ children, initialTrips: seedTripsProp }) {
       getTripById,
       setPreferredStatus
     }),
-    [state.trips, preferredStatus]
+    [state.trips, preferredStatus, token]
   );
 
   return <TripsContext.Provider value={value}>{children}</TripsContext.Provider>;

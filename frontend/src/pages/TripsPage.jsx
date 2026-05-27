@@ -34,6 +34,7 @@ function TripsPage() {
   const { user, hasPermission } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
   const [tripToDelete, setTripToDelete] = useState(null);
+  const [actionError, setActionError] = useState("");
   const [activityInfo, setActivityInfo] = useState(readActivityInfo);
 
   const totalPages = Math.max(1, Math.ceil(trips.length / ITEMS_PER_PAGE));
@@ -73,15 +74,25 @@ function TripsPage() {
     setTripToDelete(trip);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (tripToDelete) {
-      deleteTrip(tripToDelete.id);
-      setTripToDelete(null);
+      setActionError("");
+      try {
+        await deleteTrip(tripToDelete.id);
+        setTripToDelete(null);
+      } catch (deleteError) {
+        setActionError(deleteError.message || "Could not delete this trip.");
+      }
     }
   };
 
-  const handleGenerateFakeTrips = () => {
-    generateFakeTrips(5);
+  const handleGenerateFakeTrips = async () => {
+    setActionError("");
+    try {
+      await generateFakeTrips(5);
+    } catch (generateError) {
+      setActionError(generateError.message || "Could not generate trips.");
+    }
   };
 
   return (
@@ -123,6 +134,8 @@ function TripsPage() {
           <small>{tripStats.completedTrips} completed trips</small>
         </article>
       </div>
+
+      {actionError && <p className="error-text">{actionError}</p>}
 
       <div className="info-panel">
         <div className="info-card">
