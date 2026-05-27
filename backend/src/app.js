@@ -33,4 +33,9 @@ app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 
+app.use((error, _req, res, _next) => {
+  console.error(error);
+  res.status(500).json({ message: "Unexpected server error." });
+});
+
 export default app;

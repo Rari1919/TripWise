@@ -17,6 +17,21 @@ const ensureDataDirectory = () => {
   fs.mkdirSync(dataDir, { recursive: true });
 };
 
+const syncPostgresSerialSequences = async () => {
+  if (sequelize.getDialect() !== "postgres") {
+    return;
+  }
+
+  await sequelize.query(`
+    SELECT setval(
+      pg_get_serial_sequence('"trips"', 'id'),
+      GREATEST(COALESCE(MAX("id"), 1), 1),
+      COALESCE(MAX("id"), 0) > 0
+    )
+    FROM "trips";
+  `);
+};
+
 const migrateLegacyAuthSchema = async () => {
   const queryInterface = sequelize.getQueryInterface();
   let usersTable;
@@ -165,4 +180,6 @@ export const initializeDatabase = async ({ force = false, seed = true } = {}) =>
 
     await ensureAuthReferenceData();
   }
+
+  await syncPostgresSerialSequences();
 };
