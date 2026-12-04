@@ -1,181 +1,237 @@
-# EventHub
+# TripWise
 
-EventHub is a Spring Boot event discovery and ticket-booking application. Users can browse event listings, view details, save favorites, add comments, and book tickets while tracking seat availability.
+TripWise is a full-stack travel planning application for creating, organizing, and managing trips. It combines a React interface with an authenticated Node.js API, persistent trip data, role-based access, real-time chat, password recovery, offline support, and cloud deployment configuration.
 
 ## Features
 
-- Browse featured and all available events
-- View event details, dates, locations, categories, prices, and comments
-- Book tickets with seat-availability checks and generated ticket codes
-- List bookings by user or event
-- Add and remove favorite events
-- Search and filter events through REST endpoints
-- Seed demonstration users and events on startup
-- Use the H2 database console during development
+- Create, view, edit, and delete trips
+- Search, filter, and paginate trips
+- View trip statistics
+- Register users and sign in with username, password, and MFA code
+- Authenticate with JWT access tokens and server-side sessions
+- Recover passwords with short-lived reset tokens
+- Restrict trip, chat, and user actions by roles and permissions
+- Chat in real time over Socket.IO
+- Monitor activity and status preferences with browser cookies
+- Use the app offline after the service worker caches the app shell
+- Run locally over HTTP/HTTPS or deploy to Render
+
+## Demo accounts
+
+| Role | Username | Password | MFA code |
+|---|---|---|---|
+| Admin | `admin` | `admin123` | `123456` |
+| User | `user` | `user123` | `654321` |
+
+These accounts are intended for demonstration and local development only.
 
 ## Technology
 
-- Java 21
-- Spring Boot 4.0.3
-- Spring MVC, Spring Data JPA, and Spring Security
-- Thymeleaf and Bootstrap 5
-- H2 database (default) and PostgreSQL runtime driver
-- Bean Validation and Lombok
-- Maven Wrapper
+- **Frontend:** React 18, React Router, Vite, Context API
+- **Backend:** Node.js, Express
+- **Databases:** SQLite locally; PostgreSQL on Render
+- **Data access:** Sequelize ORM
+- **Authentication:** bcrypt, JWT, server-side sessions
+- **Real-time:** Socket.IO
+- **Chat storage:** LowDB/JSON document store
+- **Testing:** Vitest, Supertest, React Testing Library, Playwright
+- **Deployment:** Render Blueprint
 
 ## Project structure
 
 ```text
-EventHub/
-├── src/main/java/com/example/eventhub/
-│   ├── config/       # Security, exception handling, and seed data
-│   ├── controller/   # REST API and Thymeleaf page controllers
-│   ├── dto/          # Request payloads
-│   ├── model/        # JPA entities and role enum
-│   ├── repository/   # Spring Data JPA repositories
-│   └── service/      # Event, booking, favorite, and comment logic
-├── src/main/resources/
-│   ├── application.properties
-│   ├── static/       # CSS and other static assets
-│   └── templates/    # Thymeleaf pages
-├── src/test/java/    # Spring application context test
-├── data/             # Local H2 database file
-├── mvnw / mvnw.cmd   # Maven Wrapper scripts
-└── pom.xml
+TripWise/
+├── backend/
+│   ├── src/
+│   │   ├── controllers/       # HTTP request handlers
+│   │   ├── routes/            # REST route definitions
+│   │   ├── services/          # Authentication and trip business logic
+│   │   ├── repository/        # Data access and queries
+│   │   ├── models/            # Sequelize models and associations
+│   │   ├── database/          # SQLite/Postgres initialization
+│   │   ├── middleware/        # Authorization and request middleware
+│   │   ├── chat/              # Chat store and Socket.IO setup
+│   │   ├── validation/        # Request validation
+│   │   └── server.js          # HTTP/HTTPS server entry point
+│   ├── tests/                 # Backend API tests
+│   ├── package.json
+│   └── README.md
+├── frontend/
+│   ├── src/
+│   │   ├── api/               # Backend API and auth storage
+│   │   ├── components/        # Shared UI components
+│   │   ├── context/           # Auth and trip state
+│   │   ├── pages/             # Routed application screens
+│   │   ├── styles/            # Application CSS
+│   │   ├── tests/             # Unit/component tests
+│   │   └── utils/             # Service worker and helper utilities
+│   ├── e2e/                   # Playwright browser tests
+│   └── package.json
+├── render.yaml                # Render API, frontend, and database blueprint
+└── DEPLOYMENT.md
 ```
+
+## How it fits together
+
+The React application is routed through `frontend/src/App.jsx` and connects to the API through modules in `frontend/src/api`. `TripsContext` and `AuthContext` coordinate frontend state, while React Router selects trip, authentication, recovery, and chat pages.
+
+The backend starts in `backend/src/server.js`, initializes Sequelize and the chat store, and attaches Socket.IO to the HTTP or HTTPS server. Express routes under `/api/trips`, `/api/auth`, and `/api/chat` delegate to controllers and services backed by Sequelize models or the LowDB chat store.
 
 ## Getting started
 
 ### Prerequisites
 
-- Java 21 or later
-- No separate database installation is required; the default configuration uses file-based H2
+- Node.js 18 or later
+- npm
 
-### Run locally
+### 1. Start the backend
 
 ```bash
-git clone https://github.com/Rari1919/EventHub.git
-cd EventHub
-
-# macOS or Linux
-./mvnw spring-boot:run
-
-# Windows
-mvnw.cmd spring-boot:run
+cd backend
+npm install
+npm run dev
 ```
 
-Open <http://localhost:8080>.
+The API listens on `http://localhost:8080` by default.
 
-The application uses `./data/eventhubdb` and initializes sample users and events on startup when the database has no users.
+Useful endpoints:
 
-### H2 console
+- `GET /api/health`
+- `GET /api/trips?page=1&limit=5`
+- `GET /api/trips/stats`
+- `POST /api/auth/login`
+- `POST /api/auth/register`
+- `GET /api/chat/messages`
 
-Open <http://localhost:8080/h2-console> and connect with:
+### 2. Start the frontend
 
-```text
-JDBC URL: jdbc:h2:file:./data/eventhubdb
-Username: sa
-Password: (empty)
+Open a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Seeded accounts
+Open `http://localhost:5173`.
 
-The startup initializer creates these demonstration accounts:
+To connect the frontend to a separate or remote backend, copy the example environment file:
 
-| Username | Email | Password | Role |
-|---|---|---|---|
-| `admin` | `admin@example.com` | `password` | ADMIN |
-| `user` | `user@example.com` | `password` | USER |
-
-> These are demo credentials. The current security configuration permits every request; the login page is not an enforced authentication flow.
-
-## Web pages
-
-| Route | Purpose |
-|---|---|
-| `/` | Home page and featured events |
-| `/events-page` | Event listing |
-| `/events-page/{id}` | Event details, comments, booking, and favorites |
-| `/favorites-page/{userId}` | A user's saved favorites |
-| `/tickets-page/{userId}` | A user's bookings |
-| `/login-page` | Login template |
-
-## REST API
-
-### Events
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/events` | List all events |
-| `GET` | `/api/events/{id}` | Get an event |
-| `POST` | `/api/events` | Create an event |
-| `PUT` | `/api/events/{id}` | Update an event |
-| `DELETE` | `/api/events/{id}` | Delete an event |
-| `GET` | `/api/events/search?title=...` | Search by title |
-| `GET` | `/api/events/filter/category?category=...` | Filter by category |
-| `GET` | `/api/events/filter/location?location=...` | Filter by location |
-
-### Bookings
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/bookings` | Create a booking |
-| `GET` | `/api/bookings/user/{userId}` | List a user's bookings |
-| `GET` | `/api/bookings/event/{eventId}` | List an event's bookings |
-
-Example booking request:
-
-```json
-{
-  "userId": 2,
-  "eventId": 1,
-  "quantity": 2
-}
+```bash
+cp .env.example .env
 ```
 
-A booking requires a positive quantity and enough available seats. On success, the application decreases the event's available seat count and generates a UUID ticket code.
+Configure one of these variables:
 
-### Favorites
+```dotenv
+# Full API URL, including /api
+VITE_API_URL=http://SERVER_IP:8080/api
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/favorites?userId=2&eventId=1` | Add a favorite |
-| `DELETE` | `/api/favorites?userId=2&eventId=1` | Remove a favorite |
-| `GET` | `/api/favorites/user/{userId}` | List a user's favorites |
+# Backend origin for cloud deployments
+VITE_API_ORIGIN=https://your-api.example.com
+```
 
-### Comments
+Set `JWT_SECRET` before starting the backend with authentication:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/comments/event/{eventId}` | List comments for an event |
-| `POST` | `/api/comments?userId=2&eventId=1&content=Great+event` | Add a comment |
+```bash
+JWT_SECRET=change-this-lab-secret npm run dev
+```
+
+## Optional HTTPS/LAN mode
+
+The backend can generate a self-signed certificate for a local LAN demonstration:
+
+```powershell
+cd backend
+$env:HTTPS="true"
+$env:JWT_SECRET="change-this-lab-secret"
+npm run dev
+```
+
+Start the Vite frontend on HTTPS and expose it to the LAN:
+
+```powershell
+cd frontend
+$env:HTTPS="true"
+$env:VITE_API_URL="https://SERVER_IP:8080/api"
+npm run dev -- --host 0.0.0.0 --port 5173
+```
+
+A browser may require you to accept both self-signed certificates because they are for local demonstrations, not public trust.
 
 ## Testing
 
-Run the test suite with:
+### Backend tests
 
 ```bash
-./mvnw test
+cd backend
+npm test
 ```
 
-The included Spring Boot test checks that the application context loads.
+The Vitest and Supertest suite covers trip API behavior and runs with coverage.
 
-## Configuration
+### Frontend unit tests
 
-The default database settings are in `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:h2:file:./data/eventhubdb
-spring.datasource.driverClassName=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
-spring.jpa.hibernate.ddl-auto=update
+```bash
+cd frontend
+npm test
 ```
 
-The project includes a PostgreSQL runtime driver, but no PostgreSQL-specific profile or datasource configuration is currently defined.
+### Playwright end-to-end tests
 
-## Development notes
+```bash
+cd frontend
+npx playwright install
+npm run test:e2e
+```
 
-- Spring Security currently permits all requests and disables CSRF.
-- Seeded passwords are plain strings; do not use these credentials or settings in a production deployment.
-- The `data/` directory contains the local H2 database file, which the application reuses.
+## Production build
+
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+The production build is written to `frontend/dist`.
+
+## Render deployment
+
+The repository includes `render.yaml`, which provisions:
+
+- `tripwise-api` — Node.js backend
+- `tripwise-web` — Vite static site
+- `tripwise-db` — Postgres database
+
+In Render:
+
+1. Select **New > Blueprint**.
+2. Connect this GitHub repository.
+3. Choose `render.yaml` and apply the blueprint.
+4. Open the frontend and backend URLs shown in the Render dashboard.
+
+The backend health endpoint is `/api/health`. See `DEPLOYMENT.md` for demo, HTTPS, persistence, and free-tier notes.
+
+## API overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Check backend health |
+| `GET` | `/api/trips` | List trips with pagination, search, and filters |
+| `GET` | `/api/trips/stats` | Return trip statistics |
+| `GET` | `/api/trips/:id` | Fetch one trip |
+| `POST` | `/api/trips` | Create a trip |
+| `PUT` | `/api/trips/:id` | Update a trip |
+| `DELETE` | `/api/trips/:id` | Delete a trip |
+| `POST` | `/api/auth/register` | Register a normal user |
+| `POST` | `/api/auth/login` | Log in with MFA verification |
+| `POST` | `/api/auth/logout` | Revoke the current session |
+| `GET` | `/api/auth/me` | Return the current authenticated user |
+| `GET` | `/api/chat/messages` | Fetch chat history |
+
+## Notes
+
+- SQLite is used for local relational data.
+- PostgreSQL is selected when `DATABASE_URL` is available.
+- Chat messages are stored separately in `backend/data/chat-messages.json` or a local JSON-backed store and may not survive a stateless redeploy.
+- Demo credentials and reset-token behavior are for academic/lab use, not production security.
